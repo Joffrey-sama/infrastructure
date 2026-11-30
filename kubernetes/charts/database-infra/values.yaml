@@ -22,7 +22,7 @@ provisionDatabases:
   enabled: false
   postgresHost: ""
   podAnnotations: {}
-  image: "docker.io/bitnami/postgresql@sha256:50df5b736a5aea2f1cdb3e2d223f80f30a2353c2514a8e8132945cbc21842944"
+  image: "docker.io/bitnami/postgresql@sha256:bce56eadfc3bace58fd5fd6db889e7a77be2f0be8dce51aae90c1782ed094296"
   databases: []
 
 backup:
