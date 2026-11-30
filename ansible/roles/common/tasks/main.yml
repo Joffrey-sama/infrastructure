@@ -118,28 +118,41 @@
     owner: root
     group: root
     mode: '0644'
-  register: watchdog_modprobe
 
-- name: Ensure watchdog kernel modules are loaded at boot
+- name: Remove legacy modules-load.d watchdog config blocked by kmod deny-list
+  ansible.builtin.file:
+    path: /etc/modules-load.d/watchdog.conf
+    state: absent
+
+- name: Create systemd unit to load iTCO_wdt at boot bypassing Ubuntu kmod deny-list
   ansible.builtin.copy:
-    dest: /etc/modules-load.d/watchdog.conf
+    dest: /etc/systemd/system/watchdog-load.service
     content: |
-      iTCO_wdt
-      softdog
+      [Unit]
+      Description=Load Intel TCO hardware watchdog module
+      DefaultDependencies=no
+      Before=sysinit.target
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart=/sbin/modprobe --ignore-install iTCO_wdt
+
+      [Install]
+      WantedBy=sysinit.target
     owner: root
     group: root
     mode: '0644'
-  register: watchdog_modules_load
+  register: watchdog_unit
 
-- name: Update initramfs when watchdog configuration changes
-  ansible.builtin.command: update-initramfs -u
-  when: (watchdog_modprobe.changed or watchdog_modules_load.changed) and not ansible_check_mode
-
-- name: Load iTCO_wdt hardware watchdog module immediately
-  community.general.modprobe:
-    name: iTCO_wdt
-    state: present
-  failed_when: false
+- name: Enable and start watchdog-load systemd unit
+  ansible.builtin.systemd:
+    name: watchdog-load.service
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: not ansible_check_mode
+  register: watchdog_unit_started
 
 - name: Load softdog kernel watchdog module immediately
   community.general.modprobe:
@@ -161,6 +174,4 @@
 - name: Reload systemd manager configuration to arm watchdog
   ansible.builtin.systemd:
     daemon_reexec: true
-  when: systemd_watchdog_config.changed and not ansible_check_mode
-
-
+  when: (systemd_watchdog_config.changed or watchdog_unit.changed or watchdog_unit_started.changed) and not ansible_check_mode
