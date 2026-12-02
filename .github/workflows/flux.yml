@@ -61,7 +61,7 @@ jobs:
           version: "v4.3.2"
 
       - name: "Setup Flate"
-        uses: home-operations/flate/action@v0.8.0
+        uses: home-operations/flate/action@v0.8.2
         with:
           base: ""
 
