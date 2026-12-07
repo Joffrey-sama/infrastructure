@@ -1,0 +1,70 @@
+{{- if .Values.linky.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "home-automation.fullname" . }}-linky
+  labels:
+    {{- include "home-automation.labels" . | nindent 4 }}
+    app.kubernetes.io/component: linky
+spec:
+  replicas: {{ .Values.linky.replicas | default 1 }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "home-automation.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: linky
+  template:
+    metadata:
+      {{- if .Values.linky.podAnnotations }}
+      annotations:
+        {{- toYaml .Values.linky.podAnnotations | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "home-automation.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: linky
+        {{- if .Values.linky.podLabels }}
+        {{- toYaml .Values.linky.podLabels | nindent 8 }}
+        {{- end }}
+    spec:
+      containers:
+        - name: linky
+          image: "{{ .Values.linky.image.repository }}:{{ .Values.linky.image.tag }}"
+          imagePullPolicy: {{ .Values.linky.image.pullPolicy | default "IfNotPresent" }}
+          workingDir: /linky
+          command:
+            - node
+            - --experimental-modules
+            - dist/index.js
+          env:
+            - name: TZ
+              value: {{ .Values.global.timezone | default "Europe/Paris" | quote }}
+            - name: WS_URL
+              value: {{ .Values.linky.wsUrl | default (printf "ws://%s-homeassistant:%v/api/websocket" (include "home-automation.fullname" .) (.Values.homeassistant.service.port | default 8123)) | quote }}
+            {{- if .Values.linky.existingSecret }}
+            - name: SUPERVISOR_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.linky.existingSecret }}
+                  key: {{ .Values.linky.existingSecretTokenKey | default "supervisor-token" }}
+            {{- end }}
+            {{- range .Values.linky.extraEnv }}
+            - name: {{ .name }}
+              value: {{ .value | quote }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.linky.resources | nindent 12 }}
+          {{- if .Values.linky.existingSecret }}
+          volumeMounts:
+            - name: options
+              mountPath: /data/options.json
+              subPath: {{ .Values.linky.existingSecretOptionsKey | default "options.json" }}
+              readOnly: true
+          {{- end }}
+      {{- if .Values.linky.existingSecret }}
+      volumes:
+        - name: options
+          secret:
+            secretName: {{ .Values.linky.existingSecret }}
+      {{- end }}
+{{- end }}

@@ -270,3 +270,25 @@ matterHub:
       cpu: 500m
       memory: 512Mi
   extraEnv: []
+
+linky:
+  enabled: false
+  replicas: 1
+  image:
+    repository: ghcr.io/bokub/ha-linky-amd64
+    tag: "1.9.0"
+    pullPolicy: IfNotPresent
+  podAnnotations: {}
+  podLabels: {}
+  wsUrl: ""
+  existingSecret: ""
+  existingSecretTokenKey: "supervisor-token"
+  existingSecretOptionsKey: "options.json"
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+  extraEnv: []
