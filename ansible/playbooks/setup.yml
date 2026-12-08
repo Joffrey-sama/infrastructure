@@ -26,6 +26,8 @@
         - { key: "kernel.panic", value: "10" } # Reboot 10s after kernel panic
         - { key: "kernel.panic_on_oops", value: "1" } # Treat kernel oops as fatal panic
         - { key: "kernel.hung_task_panic", value: "1" } # Panic when tasks hang in D-state
+        - { key: "kernel.hardlockup_panic", value: "1" } # Panic (and reboot) on CPU hard lockup
+        - { key: "kernel.softlockup_panic", value: "1" } # Panic (and reboot) on CPU soft lockup
         - { key: "kernel.hung_task_timeout_secs", value: "120" } # Timeout before declaring task hung
         - { key: "vm.panic_on_oom", value: "0" } # Let OOM killer work before panicking
         - { key: "net.ipv6.conf.all.disable_ipv6", value: "0" } # Required for Matter & Thread IPv6
