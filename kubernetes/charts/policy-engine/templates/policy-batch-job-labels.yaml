@@ -1,0 +1,53 @@
+{{- if and .Values.batchJobPodLabelsPolicy .Values.batchJobPodLabelsPolicy.enabled (gt (len .Values.batchJobPodLabelsPolicy.podLabels) 0) }}
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: default-batch-job-pod-labels
+  labels:
+    app.kubernetes.io/name: default-batch-job-pod-labels
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+  annotations:
+    policies.kyverno.io/title: Default Batch Job Pod Labels
+    policies.kyverno.io/category: Workload Isolation
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Applies configurable default labels to batch/v1 Job pod templates before pod creation
+      (for example to exclude batch jobs from service mesh sidecar injection by default),
+      unless the label is already set or opt-out annotations are present.
+spec:
+  failurePolicy: Ignore
+  reinvocationPolicy: Never
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["batch"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["jobs"]
+  matchConditions:
+    {{- if .Values.batchJobPodLabelsPolicy.excludeNamespaces }}
+    - name: exclude-namespaces
+      expression: '!(object.metadata.namespace in [{{- range $i, $ns := .Values.batchJobPodLabelsPolicy.excludeNamespaces }}{{- if $i }}, {{ end }}{{ $ns | quote }}{{- end }}])'
+    {{- end }}
+    {{- if .Values.batchJobPodLabelsPolicy.skipIfPodAnnotationsPresent }}
+    - name: skip-if-pod-annotations-present
+      expression: '!(has(object.spec.template.metadata) && has(object.spec.template.metadata.annotations) && ({{- range $i, $ann := .Values.batchJobPodLabelsPolicy.skipIfPodAnnotationsPresent }}{{- if $i }} || {{ end }}({{ $ann | quote }} in object.spec.template.metadata.annotations){{- end }}))'
+    {{- end }}
+  mutations:
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: >-
+          !has(object.spec.template.metadata)
+          ? [JSONPatch{op: "add", path: "/spec/template/metadata", value: {"labels": {}}}]
+          : (!has(object.spec.template.metadata.labels)
+             ? [JSONPatch{op: "add", path: "/spec/template/metadata/labels", value: {}}]
+             : [])
+    {{- range $k, $v := .Values.batchJobPodLabelsPolicy.podLabels }}
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: >-
+          ({{ $k | quote }} in object.spec.template.metadata.labels)
+          ? []
+          : [JSONPatch{op: "add", path: "/spec/template/metadata/labels/" + jsonpatch.escapeKey({{ $k | quote }}), value: {{ $v | quote }}}]
+    {{- end }}
+{{- end }}

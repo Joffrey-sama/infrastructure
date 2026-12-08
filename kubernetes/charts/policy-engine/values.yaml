@@ -24,16 +24,29 @@ kyverno:
 dockerCredsPolicy:
   enabled: false
 
+batchJobPodLabelsPolicy:
+  enabled: false
+  podLabels: {}
+  skipIfPodAnnotationsPresent: []
+  excludeNamespaces:
+    - kube-system
+    - kube-public
+    - kube-node-lease
+    - policy-engine
+
 volsyncPolicy:
   enabled: false
   schedule: "0 3 * * *"
   rcloneSecret: "rclone-backup-secret"
   rcloneSection: "gdrive-secure"
   baseDestinationPath: "backups/onprem"
+  privilegedMovers: false
+  moverPodLabels: {}
+  moverResources: {}
   excludeNamespaces:
     - kube-system
     - kube-public
     - kube-node-lease
     - volsync-system
     - policy-engine
-  excludeAnnotation: "backup.delva-home.fr/exclude"
+  excludeAnnotation: "backup.example.com/exclude"
