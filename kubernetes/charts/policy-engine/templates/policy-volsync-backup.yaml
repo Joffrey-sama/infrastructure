@@ -1,6 +1,55 @@
 {{- if .Values.volsyncPolicy.enabled }}
-{{- $excludeKey := .Values.volsyncPolicy.excludeAnnotation | default "backup.delva-home.fr/exclude" -}}
+{{- $excludeKey := .Values.volsyncPolicy.excludeAnnotation | default "backup.example.com/exclude" -}}
 {{- $basePath := .Values.volsyncPolicy.baseDestinationPath | default "backups/onprem" -}}
+{{- if .Values.volsyncPolicy.privilegedMovers }}
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: auto-volsync-privileged-movers
+  labels:
+    app.kubernetes.io/name: auto-volsync-pvc-backup
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+  annotations:
+    policies.kyverno.io/title: Auto VolSync Privileged Movers Namespace Annotation
+    policies.kyverno.io/category: Storage / Backup
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Annotates backed-up namespaces with volsync.backube/privileged-movers=true so UID 0
+      data movers retain CAP_DAC_READ_SEARCH when reading 0600 files owned by non-root UIDs.
+spec:
+  failurePolicy: Ignore
+  reinvocationPolicy: Never
+  evaluation:
+    mutateExisting:
+      enabled: true
+    skipBackgroundRequests: false
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["namespaces"]
+  {{- if .Values.volsyncPolicy.excludeNamespaces }}
+  matchConditions:
+    - name: exclude-namespaces
+      expression: '!(object.metadata.name in [{{- range $i, $ns := .Values.volsyncPolicy.excludeNamespaces }}{{- if $i }}, {{ end }}{{ $ns | quote }}{{- end }}])'
+  {{- end }}
+  mutations:
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: >-
+          !has(object.metadata.annotations)
+          ? [JSONPatch{op: "add", path: "/metadata/annotations", value: {}}]
+          : []
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: >-
+          ("volsync.backube/privileged-movers" in object.metadata.annotations)
+          ? []
+          : [JSONPatch{op: "add", path: "/metadata/annotations/" + jsonpatch.escapeKey("volsync.backube/privileged-movers"), value: "true"}]
+---
+{{- end }}
 apiVersion: policies.kyverno.io/v1
 kind: GeneratingPolicy
 metadata:
@@ -52,6 +101,14 @@ spec:
               rcloneConfigSection: {{ .Values.volsyncPolicy.rcloneSection | default "gdrive-secure" | quote }}
               rcloneDestPath: (( {{ $basePath | quote }} + "/" + object.metadata.namespace + "/" + object.metadata.name ))
               copyMethod: Direct
+              {{- with .Values.volsyncPolicy.moverPodLabels }}
+              moverPodLabels:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              {{- with .Values.volsyncPolicy.moverResources }}
+              moverResources:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
               moverSecurityContext:
                 runAsUser: 0
                 runAsGroup: 0
@@ -107,6 +164,14 @@ spec:
               rcloneConfigSection: {{ .Values.volsyncPolicy.rcloneSection | default "gdrive-secure" | quote }}
               rcloneDestPath: (( {{ $basePath | quote }} + "/" + object.metadata.namespace + "/" + object.metadata.name ))
               copyMethod: Direct
+              {{- with .Values.volsyncPolicy.moverPodLabels }}
+              moverPodLabels:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              {{- with .Values.volsyncPolicy.moverResources }}
+              moverResources:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
               moverSecurityContext:
                 runAsUser: 0
                 runAsGroup: 0

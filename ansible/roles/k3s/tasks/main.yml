@@ -10,6 +10,39 @@
     k3s_is_installed: "{{ k3s_current_version_cmd.rc == 0 }}"
     k3s_current_version: "{{ (k3s_current_version_cmd.stdout | regex_search('v[0-9]+\\.[0-9]+\\.[0-9]+\\+k3s[0-9]+')) | default('', true) }}"
 
+- name: Ensure K3s drop-in configuration directory exists
+  ansible.builtin.file:
+    path: /etc/rancher/k3s/config.yaml.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  tags: [k3s, k3s-config]
+
+- name: Configure K3s kubelet guardrails drop-in
+  when: (k3s_kubelet_args | default([])) | length > 0
+  ansible.builtin.copy:
+    dest: /etc/rancher/k3s/config.yaml.d/90-kubelet-guardrails.yaml
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      # Managed by Ansible (joffrey_sama.infrastructure.k3s)
+      kubelet-arg:
+      {% for arg in k3s_kubelet_args %}
+        - {{ arg | to_json }}
+      {% endfor %}
+  notify: Restart K3s
+  tags: [k3s, k3s-config]
+
+- name: Remove K3s kubelet guardrails drop-in when empty
+  when: (k3s_kubelet_args | default([])) | length == 0
+  ansible.builtin.file:
+    path: /etc/rancher/k3s/config.yaml.d/90-kubelet-guardrails.yaml
+    state: absent
+  notify: Restart K3s
+  tags: [k3s, k3s-config]
+
 - name: Install or Upgrade K3s
   when: not k3s_is_installed or (k3s_current_version != k3s_version)
   block:

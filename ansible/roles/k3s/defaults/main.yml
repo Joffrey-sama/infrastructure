@@ -6,3 +6,5 @@ k3s_server_args:
   - "--disable=traefik"
 
 k3s_local_storage_reclaim_policy: "Retain"
+
+k3s_kubelet_args: []
