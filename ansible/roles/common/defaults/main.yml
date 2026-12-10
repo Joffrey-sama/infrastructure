@@ -5,3 +5,6 @@ common_allowed_tcp_ports:
   - "53"
 common_allowed_udp_ports:
   - "53"
+
+common_grub_cmdline_args: []
+common_sysfs_parameters: []
