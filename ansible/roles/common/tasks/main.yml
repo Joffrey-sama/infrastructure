@@ -175,3 +175,47 @@
   ansible.builtin.systemd:
     daemon_reexec: true
   when: (systemd_watchdog_config.changed or watchdog_unit.changed or watchdog_unit_started.changed) and not ansible_check_mode
+
+- name: Configure GRUB_CMDLINE_LINUX_DEFAULT kernel parameters
+  when: (common_grub_cmdline_args | default([])) | length > 0
+  ansible.builtin.lineinfile:
+    path: /etc/default/grub
+    regexp: '^GRUB_CMDLINE_LINUX_DEFAULT='
+    line: 'GRUB_CMDLINE_LINUX_DEFAULT="{{ common_grub_cmdline_args | join(" ") }}"'
+    state: present
+  register: common_grub_config
+  tags: [common, grub, kernel]
+
+- name: Regenerate GRUB configuration when kernel parameters change
+  ansible.builtin.command: update-grub
+  when:
+    - common_grub_config is defined
+    - common_grub_config.changed
+    - not ansible_check_mode
+  changed_when: true
+  tags: [common, grub, kernel]
+
+- name: Read current runtime sysfs parameter values
+  when: (common_sysfs_parameters | default([])) | length > 0
+  ansible.builtin.slurp:
+    src: "{{ item.path }}"
+  register: common_sysfs_current
+  loop: "{{ common_sysfs_parameters | default([]) }}"
+  loop_control:
+    label: "{{ item.path }}"
+  failed_when: false
+  check_mode: false
+  tags: [common, sysfs, kernel]
+
+- name: Apply runtime sysfs parameters when drifted
+  ansible.builtin.command:
+    cmd: "tee {{ item.item.path }}"
+    stdin: "{{ item.item.value | string }}"
+  loop: "{{ common_sysfs_current.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.path }}"
+  when:
+    - item.content is defined
+    - (item.content | b64decode | trim) != (item.item.value | string | trim)
+  changed_when: true
+  tags: [common, sysfs, kernel]
