@@ -490,6 +490,17 @@ locals {
       category    = "network"
       summary     = "Network receive errors"
       description = "Network interface {{ $labels.device }} on {{ $labels.instance }} has receive errors."
+    },
+    {
+      name        = "HostRebooted"
+      expr        = "node_time_seconds - node_boot_time_seconds"
+      threshold   = 600
+      operator    = "lt"
+      for         = "0m"
+      severity    = "warning"
+      category    = "system"
+      summary     = "Host recently rebooted"
+      description = "Host {{ $labels.instance }} rebooted less than 10 minutes ago."
     }
   ]
 
