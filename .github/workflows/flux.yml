@@ -58,7 +58,7 @@ jobs:
       - name: "Setup Helm"
         uses: azure/setup-helm@v5.1.0
         with:
-          version: "v4.3.2"
+          version: "v4.3.3"
 
       - name: "Setup Flate"
         uses: home-operations/flate/action@v0.8.0
