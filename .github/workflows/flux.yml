@@ -53,7 +53,7 @@ jobs:
           fetch-depth: 0
 
       - name: "Setup Flux CLI"
-        uses: fluxcd/flux2/action@v2.10.1
+        uses: fluxcd/flux2/action@v2.10.2
 
       - name: "Setup Helm"
         uses: azure/setup-helm@v5.1.0
