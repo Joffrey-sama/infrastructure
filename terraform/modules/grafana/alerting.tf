@@ -139,17 +139,6 @@ locals {
       description = "StatefulSet {{ $labels.namespace }}/{{ $labels.statefulset }} update failed and not rolled back."
     },
     {
-      name        = "KubeStatefulSetDown"
-      expr        = "kube_statefulset_replicas > 0 and kube_statefulset_replicas != kube_statefulset_status_replicas_ready and changes(kube_statefulset_status_replicas_updated[10m]) == 0"
-      threshold   = 0
-      operator    = "gt"
-      for         = "3m"
-      severity    = "critical"
-      category    = "statefulset"
-      summary     = "StatefulSet down"
-      description = "StatefulSet {{ $labels.namespace }}/{{ $labels.statefulset }} went down and is not recovering."
-    },
-    {
       name        = "KubeDaemonSetRolloutStuck"
       expr        = "((kube_daemonset_status_number_ready / kube_daemonset_status_desired_number_scheduled * 100 < 100 and kube_daemonset_status_desired_number_scheduled > 0) or kube_daemonset_status_desired_number_scheduled - kube_daemonset_status_current_number_scheduled > 0) and changes(kube_daemonset_status_updated_number_scheduled[5m]) == 0"
       threshold   = 0
