@@ -18,7 +18,7 @@
     },
     {
       "matchPackageNames": ["k3s-io/k3s"],
-      "allowedVersions": "<={{major}}.{{add minor 1}}"
+      "allowedVersions": "<{{major}}.{{add minor 2}}.0"
     },
     {
       "matchDatasources": ["docker"],
@@ -103,7 +103,7 @@
       "matchFileNames": [
         "ansible/**"
       ],
-      "matchUpdateTypes": ["patch", "digest", "minor"],
+      "matchUpdateTypes": ["patch", "digest"],
       "groupName": "ansible patch updates",
       "addLabels": ["renovate", "ansible"],
       "bumpVersions": [
