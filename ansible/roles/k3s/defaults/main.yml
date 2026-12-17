@@ -5,6 +5,10 @@ k3s_server_args:
   - "--disable=servicelb"
   - "--disable=traefik"
 
+# Declarative K3s server configuration written to /etc/rancher/k3s/config.yaml.
+# When non-empty, CLI flags are omitted from k3s.service ExecStart.
+k3s_server_config: {}
+
 k3s_local_storage_reclaim_policy: "Retain"
 
 k3s_kubelet_args: []
