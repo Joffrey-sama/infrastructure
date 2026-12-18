@@ -138,7 +138,7 @@ jobs:
             exit 0
           fi
           helm repo add bjw-s https://bjw-s-labs.github.io/helm-charts/ || true
-          python3 head/.github/scripts/helm_pr_diff.py base head pr_comment.md $MODIFIED_CHARTS
+          python3 head/.github/scripts/helm_pr_diff.py base head pr_comment.md "$MODIFIED_CHARTS"
 
       - name: "Comment on Pull Request"
         if: hashFiles('pr_comment.md') != ''

@@ -131,7 +131,7 @@ def main() -> int:
     base_dir = Path(sys.argv[1])
     head_dir = Path(sys.argv[2])
     output_md = Path(sys.argv[3])
-    charts = sys.argv[4:]
+    charts = [c for arg in sys.argv[4:] for c in arg.split() if c]
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
 
     lines: list[str] = [MARKER, "## 🔍 Mock Helm Manifest Diff & Upstream Release Notes", ""]
