@@ -115,6 +115,8 @@ def fetch_release_notes(gh_repo: str, tag: str, token: str | None) -> tuple[str,
             with urllib.request.urlopen(req, timeout=10) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 body = (data.get("body") or "").strip()
+                # Neutralize GitHub @mentions so public PR comments never ping upstream contributors.
+                body = re.sub(r"(?<![`\w/])@([a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)", r"`@\1`", body)
                 html_url = data.get("html_url") or ""
                 if len(body) > MAX_NOTES_CHARS:
                     body = body[:MAX_NOTES_CHARS] + "\n\n... *(truncated)*"
