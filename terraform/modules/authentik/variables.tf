@@ -55,11 +55,6 @@ variable "headlamp_client_secret" {
 }
 
 
-variable "homarr_client_secret" {
-  type      = string
-  sensitive = true
-}
-
 variable "jellysweep_client_secret" {
   type      = string
   sensitive = true
