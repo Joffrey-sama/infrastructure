@@ -398,6 +398,10 @@ main:
 
 provisioner:
   enabled: false
+  image:
+    repository: nicolaka/netshoot
+    tag: v0.17
+    pullPolicy: IfNotPresent
   podAnnotations: {}
   # jellyfin:
   #   adminSecretName: "jellyfin-admin-credentials"
