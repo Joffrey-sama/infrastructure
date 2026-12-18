@@ -335,10 +335,10 @@ locals {
     },
     {
       name        = "KubeVolumeFullInFourDays"
-      expr        = "predict_linear(kubelet_volume_stats_available_bytes[6h:5m], 4 * 24 * 3600)"
+      expr        = "predict_linear(kubelet_volume_stats_available_bytes[24h:5m], 4 * 24 * 3600) and (kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes < 0.25)"
       threshold   = 0
       operator    = "lt"
-      for         = "5m"
+      for         = "1h"
       severity    = "warning"
       category    = "storage"
       summary     = "PVC full in 4 days"
