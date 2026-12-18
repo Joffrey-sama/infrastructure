@@ -1,0 +1,7 @@
+# Context-agnostic mock values for CI diff rendering
+dockerCredsPolicy:
+  enabled: true
+batchJobPodLabelsPolicy:
+  enabled: true
+volsyncPolicy:
+  enabled: true

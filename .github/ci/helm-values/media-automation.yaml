@@ -1,0 +1,13 @@
+# Context-agnostic mock values for CI diff rendering
+main:
+  controllers:
+    gluetun:
+      enabled: true
+    cross-seed:
+      enabled: true
+    sabnzbd:
+      enabled: true
+    qbitmanage:
+      enabled: true
+    maintainerr:
+      enabled: true

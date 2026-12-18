@@ -1,0 +1,15 @@
+# Context-agnostic mock values for CI diff rendering
+postgresql:
+  enabled: true
+provisionDatabases:
+  enabled: true
+  postgresHost: "localhost"
+  databases:
+    - name: "app"
+      user: "app"
+      secretName: "dummy-db-secret"
+backup:
+  enabled: true
+  postgresHost: "localhost"
+  rcloneSecretName: "dummy-rclone-secret"
+  destination: "dummy:backups"

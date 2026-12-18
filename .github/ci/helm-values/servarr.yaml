@@ -1,0 +1,11 @@
+# Context-agnostic mock values for CI diff rendering
+provisioner:
+  enabled: true
+  jellyfin:
+    adminSecretName: "dummy-jellyfin-admin"
+    serverHostname: "jellyfin.example.local"
+  downloadClient:
+    host: "qbittorrent.example.local"
+    port: 8080
+  seerr:
+    enabled: false
