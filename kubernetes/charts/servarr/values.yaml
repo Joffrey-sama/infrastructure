@@ -217,7 +217,7 @@ main:
         main:
           image:
             repository: ghcr.io/hotio/bazarr
-            tag: release-v1.6.2
+            tag: release-v1.6.3
           probes:
             liveness:
               enabled: true
