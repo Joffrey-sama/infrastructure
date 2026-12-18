@@ -672,6 +672,17 @@ locals {
       description = "NGINX Gateway deployment {{ $labels.deployment }} in {{ $labels.namespace }} has no available replicas."
     },
     {
+      name        = "ServiceLoadBalancerPending"
+      expr        = "kube_service_spec_type{type=\"LoadBalancer\"} unless on(cluster, namespace, service) kube_service_status_load_balancer_ingress"
+      threshold   = 0
+      operator    = "gt"
+      for         = "2m"
+      severity    = "critical"
+      category    = "ingress"
+      summary     = "LoadBalancer Service has no external IP"
+      description = "LoadBalancer Service {{ $labels.service }} in {{ $labels.namespace }} ({{ $labels.cluster }}) has been pending external IP assignment for > 2 minutes."
+    },
+    {
       name        = "AlloyScrapeIssues"
       expr        = "rate(prometheus_target_scrapes_sample_out_of_order_total[5m]) + rate(prometheus_target_scrapes_exceeded_sample_limit_total[5m])"
       threshold   = 0
