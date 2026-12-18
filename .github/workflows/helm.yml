@@ -11,14 +11,18 @@ on:
   push:
     paths:
       - "kubernetes/charts/**"
+      - ".github/ci/helm-values/**"
   pull_request:
     paths:
       - "kubernetes/charts/**"
+      - ".github/ci/helm-values/**"
+      - ".github/scripts/helm_pr_diff.py"
       - ".github/workflows/helm.yml"
 
 permissions:
   contents: write
   packages: write
+  pull-requests: write
 
 jobs:
   helm-lint:
@@ -95,6 +99,76 @@ jobs:
               fi
             fi
           done
+
+  helm-pr-diff:
+    name: "Mock Helm Diff & Release Notes"
+    needs: helm-lint
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout Head"
+        uses: actions/checkout@v7.0.1
+        with:
+          path: head
+          fetch-depth: 0
+
+      - name: "Checkout Base"
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.base_ref }}
+          path: base
+          fetch-depth: 0
+
+      - name: "Setup Helm"
+        uses: azure/setup-helm@v5.1.0
+        with:
+          version: "v4.3.2"
+
+      - name: "Generate Mock Diff & Upstream Release Notes"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd head
+          git fetch origin "${{ github.base_ref }}" || true
+          FORK_POINT=$(git merge-base "origin/${{ github.base_ref }}" HEAD)
+          MODIFIED_CHARTS=$(git diff --name-only "$FORK_POINT" HEAD | grep "^kubernetes/charts/" | cut -d/ -f3 | sort -u | tr '\n' ' ')
+          cd ..
+          if [ -z "$MODIFIED_CHARTS" ]; then
+            echo "No charts modified."
+            exit 0
+          fi
+          helm repo add bjw-s https://bjw-s-labs.github.io/helm-charts/ || true
+          python3 head/.github/scripts/helm_pr_diff.py base head pr_comment.md "$MODIFIED_CHARTS"
+
+      - name: "Comment on Pull Request"
+        if: hashFiles('pr_comment.md') != ''
+        uses: actions/github-script@v9.0.0
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('pr_comment.md', 'utf8');
+            const marker = '<!-- helm-pr-diff -->';
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
 
   helm-publish:
     name: "Package, Tag & Push to GHCR"

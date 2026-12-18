@@ -1,0 +1,7 @@
+# Context-agnostic mock values for CI diff rendering
+threadfin:
+  enabled: true
+acestream:
+  enabled: true
+scraper:
+  enabled: true

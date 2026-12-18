@@ -1,0 +1,15 @@
+# Context-agnostic mock values for CI diff rendering
+homeassistant:
+  enabled: true
+matterServer:
+  enabled: true
+mosquitto:
+  enabled: true
+zigbee2mqtt:
+  enabled: true
+matterHub:
+  enabled: true
+  existingSecret: "dummy-matter-hub-secret"
+linky:
+  enabled: true
+  existingSecret: "dummy-linky-secret"

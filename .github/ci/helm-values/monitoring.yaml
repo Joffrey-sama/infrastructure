@@ -1,0 +1,9 @@
+# Context-agnostic mock values for CI diff rendering
+tags:
+  collector: true
+  watcher: true
+
+ntfy:
+  enabled: true
+  config:
+    baseUrl: "https://ntfy.example.com"
