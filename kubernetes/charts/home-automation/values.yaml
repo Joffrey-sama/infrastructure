@@ -196,7 +196,7 @@ matterHub:
   dnsPolicy: ClusterFirstWithHostNet
   image:
     repository: ghcr.io/riddix/home-assistant-matter-hub
-    tag: "2.0.60"
+    tag: "2.1.1"
     pullPolicy: IfNotPresent
   podAnnotations: {}
   podLabels: {}
