@@ -43,6 +43,7 @@ def run(cmd: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess[
 
 def render_chart(repo_root: Path, chart_name: str) -> str | None:
     """Build dependencies and render a chart with optional mock CI values."""
+    repo_root = repo_root.resolve()
     chart_dir = repo_root / "kubernetes" / "charts" / chart_name
     if not (chart_dir / "Chart.yaml").is_file():
         return None
