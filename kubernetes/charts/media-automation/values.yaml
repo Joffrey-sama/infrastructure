@@ -424,36 +424,5 @@ main:
             orphaned_dir: "/media/downloads/orphaned_data"
 
 # Sub-charts dependencies config
-homarr:
-  enabled: true
-  database:
-    type: postgresql
-  podAnnotations: {}
-  env:
-    AUTH_PROVIDERS: "oidc"
-    AUTH_OIDC_ISSUER: "https://auth.example.com/application/o/homarr/"
-  envSecrets:
-    authOidcCredentials:
-      existingSecret: homarr-oidc-credentials
-    dbCredentials:
-      existingSecret: homarr-db-credentials
-    dbEncryption:
-      existingSecret: homarr-db-encryption
-  httproute:
-    enabled: false
-    # parentRefs:
-    #   - name: my-gateway
-    #     namespace: gateway-system
-    # hostnames:
-    #   - homarr.internal.example.com
-    # rules:
-    #   - matches:
-    #       - path:
-    #           type: PathPrefix
-    #           value: /
-    #     backendRefs:
-    #       - name: servarr-homarr
-    #         port: 7575
-
 servarr:
   enabled: true
