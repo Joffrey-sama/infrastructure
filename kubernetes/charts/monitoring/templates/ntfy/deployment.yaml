@@ -40,8 +40,8 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             runAsUser: 1000
-          image: "{{ dig "image" "repository" "docker.io/binwiederhier/ntfy" .Values.ntfy }}:{{ dig "image" "tag" "v2.11.0" .Values.ntfy }}"
-          imagePullPolicy: {{ dig "image" "pullPolicy" "IfNotPresent" .Values.ntfy }}
+          image: "{{ .Values.ntfy.image.repository }}:{{ .Values.ntfy.image.tag }}"
+          imagePullPolicy: {{ .Values.ntfy.image.pullPolicy }}
           command:
             - ntfy
             - serve
@@ -82,8 +82,8 @@ spec:
             - name: data
               mountPath: /var/cache/ntfy
         - name: alertmanager-bridge
-          image: "ghcr.io/alexbakker/alertmanager-ntfy:latest"
-          imagePullPolicy: IfNotPresent
+          image: "{{ .Values.ntfy.alertmanagerBridge.image.repository }}:{{ .Values.ntfy.alertmanagerBridge.image.tag }}"
+          imagePullPolicy: {{ .Values.ntfy.alertmanagerBridge.image.pullPolicy }}
           args:
             - --configs
             - /etc/alertmanager-ntfy/config.yml

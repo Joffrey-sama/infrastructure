@@ -25,7 +25,8 @@ spec:
       restartPolicy: Never
       containers:
         - name: orchestrator
-          image: "nicolaka/netshoot"
+          image: "{{ .Values.provisioner.image.repository }}:{{ .Values.provisioner.image.tag }}"
+          imagePullPolicy: {{ .Values.provisioner.image.pullPolicy }}
           env:
             - name: API_KEY
               valueFrom:

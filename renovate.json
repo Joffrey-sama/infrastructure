@@ -8,7 +8,7 @@
   "mode": "full",
   "rebaseWhen": "behind-base-branch",
   "separateMajorMinor": true,
-  "separateMinorPatch": true,
+  "separateMinorPatch": false,
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
   "packageRules": [
@@ -22,7 +22,7 @@
     },
     {
       "matchDatasources": ["docker"],
-      "matchPackagePatterns": ["^ghcr\\.io/hotio/"],
+      "matchPackageNames": ["/^ghcr\\.io/hotio//"],
       "versioning": "regex:^release-v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.(?<build>\\d+))?$"
     },
     {
@@ -147,16 +147,23 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^ansible/roles/.*/vars/.*\\.yml$/"],
+      "managerFilePatterns": ["/^ansible/.+\\.ya?ml$/"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[a-z-]+?) packageName=(?<packageName>[^\\s]+?)(?:\\n|\\s+)[a-zA-Z0-9_-]+_version:\\s*\"(?<currentValue>[^\"]+)\""
       ]
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^terraform/modules/.*variables\\.tf$/"],
+      "managerFilePatterns": ["/^terraform/modules/.*\\.tf$/"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[a-z-]+?) packageName=(?<packageName>[^\\s]+?)(?:\\n|\\s+)variable\\s+\"[a-zA-Z0-9_-]+\"\\s+{[\\s\\S]*?default\\s+=\\s+\"(?<currentValue>[^\"]+)\""
+      ]
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^kubernetes/scripts/.*\\.sh$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+?) packageName=(?<packageName>[^\\s]+?)(?:\\n|\\s+)[A-Z0-9_]+_VERSION=\"(?<currentValue>[^\"]+)\""
       ]
     }
   ]
