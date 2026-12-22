@@ -2,7 +2,7 @@ ntfy:
   enabled: false
   image:
     repository: docker.io/binwiederhier/ntfy
-    tag: v2.11.0
+    tag: v2.38.4
     pullPolicy: IfNotPresent
   alertmanagerBridge:
     image:
