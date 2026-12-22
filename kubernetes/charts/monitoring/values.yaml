@@ -11,5 +11,5 @@ ntfy:
   alertmanagerBridge:
     image:
       repository: ghcr.io/alexbakker/alertmanager-ntfy
-      tag: v1.2.1
+      tag: "1.2.1"
       pullPolicy: IfNotPresent
