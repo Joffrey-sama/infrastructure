@@ -30,7 +30,7 @@ main:
         main:
           image:
             repository: ghcr.io/hotio/prowlarr
-            tag: release-3.1.0.5799
+            tag: release-3.2.1.5871
           probes:
             liveness:
               enabled: true
