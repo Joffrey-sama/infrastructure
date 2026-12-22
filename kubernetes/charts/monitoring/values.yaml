@@ -1,3 +1,7 @@
+helm-exporter:
+  image:
+    repository: docker.io/sstarcher/helm-exporter
+
 ntfy:
   enabled: false
   image:
