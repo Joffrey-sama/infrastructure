@@ -203,6 +203,17 @@ locals {
       category    = "hpa"
       summary     = "HPA unable to scale"
       description = "HPA {{ $labels.namespace }}/{{ $labels.horizontalpodautoscaler }} is unable to scale."
+    },
+    {
+      name        = "KubePodCreationStorm"
+      expr        = "count by (cluster, namespace) (max_over_time(kube_pod_created[10m]) > (time() - 600))"
+      threshold   = 20
+      operator    = "gt"
+      for         = "5m"
+      severity    = "critical"
+      category    = "pod"
+      summary     = "Pod creation storm detected"
+      description = "Namespace {{ $labels.namespace }} on cluster {{ $labels.cluster }} created more than 20 pods in the last 10 minutes (possible runaway Job or runner loop)."
     }
   ]
 
