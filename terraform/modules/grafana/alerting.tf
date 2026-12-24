@@ -416,14 +416,14 @@ locals {
     },
     {
       name        = "HostDiskWillFillIn24Hours"
-      expr        = "predict_linear(node_filesystem_free_bytes{fstype!~\"rootfs|tmpfs\",mountpoint!~\"/var/lib/kubelet/.*\"}[1h], 24 * 3600)"
+      expr        = "predict_linear(node_filesystem_free_bytes{fstype!~\"rootfs|tmpfs|overlay\",mountpoint!~\"/var/lib/kubelet/.*\"}[6h], 24 * 3600) and (node_filesystem_avail_bytes{fstype!~\"rootfs|tmpfs|overlay\",mountpoint!~\"/var/lib/kubelet/.*\"} / node_filesystem_size_bytes{fstype!~\"rootfs|tmpfs|overlay\",mountpoint!~\"/var/lib/kubelet/.*\"} < 0.25)"
       threshold   = 0
       operator    = "lt"
-      for         = "5m"
+      for         = "30m"
       severity    = "warning"
       category    = "disk"
       summary     = "Filesystem will fill in 24h"
-      description = "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is predicted to fill up within 24 hours."
+      description = "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is predicted to fill up within 24 hours (6h trend, <25% free)."
     },
     {
       name        = "HostOutOfInodes"
