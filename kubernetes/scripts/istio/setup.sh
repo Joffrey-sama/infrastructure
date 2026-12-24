@@ -2,7 +2,7 @@
 
 CONFIG_FILE="${CONFIG_FILE:-clusters.yaml}"
 # renovate: datasource=github-releases packageName=istio/istio
-ISTIO_VERSION="1.28.0"
+ISTIO_VERSION="1.32.2"
 
 # Update Helm repository just in case
 helm repo add istio https://istio-release.storage.googleapis.com/charts
