@@ -189,7 +189,7 @@ main:
         main:
           image:
             repository: ghcr.io/maintainerr/maintainerr
-            tag: 3.33.0
+            tag: 3.34.0
           env:
             - name: TZ
               value: "UTC"
