@@ -126,6 +126,36 @@ def fetch_release_notes(gh_repo: str, tag: str, token: str | None) -> tuple[str,
     return None
 
 
+def sort_yaml_documents(manifest: str) -> str:
+    """Sort rendered Kubernetes YAML documents canonically to avoid map-order diff noise."""
+    if manifest.startswith("# helm "):
+        return manifest
+    raw_docs = re.split(r"(?m)^---\s*$", manifest)
+    docs: list[tuple[tuple[str, str, str, str, str], str]] = []
+    for raw in raw_docs:
+        doc = raw.strip("\n")
+        if not doc.strip():
+            continue
+        api = re.search(r"(?m)^apiVersion:\s*(\S+)", doc)
+        kind = re.search(r"(?m)^kind:\s*(\S+)", doc)
+        meta_match = re.search(r"(?m)^metadata:\s*\n((?:[ \t]+.*\n?)*)", doc)
+        meta_block = meta_match.group(1) if meta_match else ""
+        ns = re.search(r"(?m)^[ \t]{2}namespace:\s*['\"]?([^'\"\s]+)", meta_block)
+        name = re.search(r"(?m)^[ \t]{2}name:\s*['\"]?([^'\"\s]+)", meta_block)
+        src = re.search(r"(?m)^#\s*Source:\s*(.+)$", doc)
+        key = (
+            api.group(1) if api else "",
+            kind.group(1) if kind else "",
+            ns.group(1) if ns else "",
+            name.group(1) if name else "",
+            src.group(1).strip() if src else "",
+        )
+        normalized = "\n".join(line.rstrip() for line in doc.splitlines())
+        docs.append((key, normalized))
+    docs.sort(key=lambda item: item[0])
+    return "\n---\n".join(doc for _, doc in docs)
+
+
 def main() -> int:
     if len(sys.argv) < 5:
         print("Usage: helm_pr_diff.py <base_dir> <head_dir> <output_md> <chart1> [chart2...]")
@@ -141,8 +171,8 @@ def main() -> int:
     changed_images: dict[str, tuple[str, str]] = {}
 
     for chart in charts:
-        base_yaml = render_chart(base_dir, chart) or ""
-        head_yaml = render_chart(head_dir, chart) or ""
+        base_yaml = sort_yaml_documents(render_chart(base_dir, chart) or "")
+        head_yaml = sort_yaml_documents(render_chart(head_dir, chart) or "")
 
         base_imgs = extract_images(base_yaml)
         head_imgs = extract_images(head_yaml)
