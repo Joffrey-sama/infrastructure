@@ -113,6 +113,8 @@ acestream:
 scraper:
   enabled: false
   replicas: 1
+  labels: {}
+  annotations: {}
   image:
     repository: pipepito/acestream-scraper
     tag: "v2.2.1-scraper-acestream-acexy"

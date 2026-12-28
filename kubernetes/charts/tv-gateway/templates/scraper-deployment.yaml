@@ -3,9 +3,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "tv-gateway.fullname" . }}-scraper
+  {{- if .Values.scraper.annotations }}
+  annotations:
+    {{- toYaml .Values.scraper.annotations | nindent 4 }}
+  {{- end }}
   labels:
     {{- include "tv-gateway.labels" . | nindent 4 }}
     app.kubernetes.io/component: scraper
+    {{- if .Values.scraper.labels }}
+    {{- toYaml .Values.scraper.labels | nindent 4 }}
+    {{- end }}
 spec:
 {{- if hasKey .Values.scraper "replicas" }}
   replicas: {{ .Values.scraper.replicas }}
