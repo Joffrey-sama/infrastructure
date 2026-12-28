@@ -62,7 +62,7 @@ data:
     priority: |
       {{ `{{- if eq .severity "error" }}4{{ else }}3{{ end }}` }}
     tags:
-      - {{ `{{ if eq .severity "error" }}rotating_light{{ else }}information_source{{ end }}` }}
+      - '{{ `{{ if eq .severity "error" }}rotating_light{{ else }}information_source{{ end }}` }}'
       - gitops
   alertmanager-ntfy.yml: |
     http:
