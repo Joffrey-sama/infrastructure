@@ -8,3 +8,4 @@ common_allowed_udp_ports:
 
 common_grub_cmdline_args: []
 common_sysfs_parameters: []
+common_journald_max_use: ""
