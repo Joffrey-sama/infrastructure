@@ -1,6 +1,6 @@
 apiVersion: v2
 name: monitoring
-version: 6.2.5
+version: 6.3.0
 dependencies:
   - name: grafana
     version: "15.7.1"
@@ -29,6 +29,6 @@ dependencies:
     repository: "https://shanestarcher.com/helm-charts/"
     tags: ["collector", "watcher"]
   - name: kube-oidc-proxy
-    version: "2.2.0"
+    version: "2.3.0"
     repository: "oci://ghcr.io/rafpe/charts"
     condition: kube-oidc-proxy.enabled
