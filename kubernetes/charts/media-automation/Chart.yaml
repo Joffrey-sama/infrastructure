@@ -2,7 +2,7 @@ apiVersion: v2
 name: media-automation
 description: A Helm chart for media automation tools (qBittorrent, Sabnzbd, and the Servarr suite)
 type: application
-version: 2.3.0
+version: 2.3.1
 appVersion: "1.16.0"
 
 dependencies:
@@ -11,6 +11,6 @@ dependencies:
     repository: "oci://ghcr.io/joffrey-sama/charts"
     condition: servarr.enabled
   - name: app-template
-    version: "5.5.1"
+    version: "5.5.2"
     repository: "https://bjw-s-labs.github.io/helm-charts/"
     alias: main
