@@ -1,4 +1,17 @@
 # --- Headlamp Dashboard ---
+resource "authentik_property_mapping_provider_scope" "headlamp_openid" {
+  name       = "Headlamp OpenID Claims"
+  scope_name = "openid"
+  expression = <<-EOT
+    return {
+      "email": request.user.email,
+      "preferred_username": request.user.username,
+      "name": request.user.name,
+      "groups": [group.name for group in request.user.groups.all()],
+    }
+  EOT
+}
+
 resource "authentik_provider_oauth2" "headlamp" {
   name                = "Headlamp"
   client_type         = "confidential"
@@ -12,7 +25,7 @@ resource "authentik_provider_oauth2" "headlamp" {
     "refresh_token"
   ]
   property_mappings = [
-    data.authentik_property_mapping_provider_scope.scope_openid.id,
+    authentik_property_mapping_provider_scope.headlamp_openid.id,
     data.authentik_property_mapping_provider_scope.scope_profile.id,
     data.authentik_property_mapping_provider_scope.scope_email.id
   ]
