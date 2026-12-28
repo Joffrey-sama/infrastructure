@@ -13,3 +13,6 @@ ntfy:
       repository: ghcr.io/alexbakker/alertmanager-ntfy
       tag: "1.2.1"
       pullPolicy: IfNotPresent
+
+kube-oidc-proxy:
+  enabled: false
