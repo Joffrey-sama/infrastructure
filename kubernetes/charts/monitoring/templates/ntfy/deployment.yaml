@@ -131,11 +131,19 @@ spec:
               - key: grafana.yml
                 path: grafana.yml
         - name: bridge-config
+          {{- if dig "alertmanagerBridge" "existingSecret" "" .Values.ntfy }}
+          secret:
+            secretName: {{ .Values.ntfy.alertmanagerBridge.existingSecret }}
+            items:
+              - key: alertmanager-ntfy.yml
+                path: alertmanager-ntfy.yml
+          {{- else }}
           configMap:
             name: ntfy-config
             items:
               - key: alertmanager-ntfy.yml
                 path: alertmanager-ntfy.yml
+          {{- end }}
         - name: data
           emptyDir: {}
 {{- end }}
