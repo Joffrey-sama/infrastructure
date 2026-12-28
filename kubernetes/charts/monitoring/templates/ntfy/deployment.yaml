@@ -130,6 +130,8 @@ spec:
             items:
               - key: grafana.yml
                 path: grafana.yml
+              - key: flux.yml
+                path: flux.yml
         {{- if dig "alertmanagerBridge" "existingSecret" "" .Values.ntfy }}
         - name: bridge-config-secret
           secret:

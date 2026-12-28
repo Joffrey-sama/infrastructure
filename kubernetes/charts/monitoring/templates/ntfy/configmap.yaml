@@ -49,6 +49,21 @@ data:
       - action: view
         label: "Open in Grafana"
         url: "{{ `{{ with (first .alerts) }}{{ .generatorURL | default $.externalURL }}{{ else }}{{ .externalURL }}{{ end }}` }}"
+  flux.yml: |
+    title: |
+      {{ `{{- if eq .severity "error" }}` }}
+      🚨 [ERROR] {{ `{{ .involvedObject.kind }}/{{ .involvedObject.name }}` }}
+      {{ `{{- else }}` }}
+      ℹ️ [{{ `{{ .severity | default "info" | upper }}` }}] {{ `{{ .involvedObject.kind }}/{{ .involvedObject.name }}` }}
+      {{ `{{- end }}` }}
+    message: |
+      {{ `{{ .involvedObject.namespace }}` }} - {{ `{{ .reason }}` }}
+      {{ `{{ .message | default "No details provided" | trunc 2000 }}` }}
+    priority: |
+      {{ `{{- if eq .severity "error" }}4{{ else }}3{{ end }}` }}
+    tags:
+      - {{ `{{ if eq .severity "error" }}rotating_light{{ else }}information_source{{ end }}` }}
+      - gitops
   alertmanager-ntfy.yml: |
     http:
       addr: :8000
