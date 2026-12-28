@@ -113,7 +113,7 @@ spec:
               cpu: 5m
               memory: 16Mi
           volumeMounts:
-            - name: bridge-config
+            - name: {{ if dig "alertmanagerBridge" "existingSecret" "" .Values.ntfy }}bridge-config-secret{{ else }}bridge-config{{ end }}
               mountPath: /etc/alertmanager-ntfy/config.yml
               subPath: alertmanager-ntfy.yml
               readOnly: true
@@ -130,20 +130,21 @@ spec:
             items:
               - key: grafana.yml
                 path: grafana.yml
-        - name: bridge-config
-          {{- if dig "alertmanagerBridge" "existingSecret" "" .Values.ntfy }}
+        {{- if dig "alertmanagerBridge" "existingSecret" "" .Values.ntfy }}
+        - name: bridge-config-secret
           secret:
             secretName: {{ .Values.ntfy.alertmanagerBridge.existingSecret }}
             items:
               - key: alertmanager-ntfy.yml
                 path: alertmanager-ntfy.yml
-          {{- else }}
+        {{- else }}
+        - name: bridge-config
           configMap:
             name: ntfy-config
             items:
               - key: alertmanager-ntfy.yml
                 path: alertmanager-ntfy.yml
-          {{- end }}
+        {{- end }}
         - name: data
           emptyDir: {}
 {{- end }}
