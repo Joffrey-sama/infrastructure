@@ -21,7 +21,7 @@ data:
     {{- end }}
     cache-duration: {{ .Values.ntfy.config.cacheDuration | default "24h" | quote }}
     attachment-cache-dir: "/var/cache/ntfy/attachments"
-    auth-default-access: {{ .Values.ntfy.config.authDefaultAccess | default "read-write" | quote }}
+    auth-default-access: {{ .Values.ntfy.config.authDefaultAccess | default "deny-all" | quote }}
     enable-signup: {{ .Values.ntfy.config.enableSignup }}
     enable-login: {{ .Values.ntfy.config.enableLogin }}
     template-dir: "/etc/ntfy/templates"
@@ -55,7 +55,7 @@ data:
     ntfy:
       baseurl: http://localhost:8080
       notification:
-        topic: alerts
+        topic: {{ dig "alertmanagerBridge" "topic" "alerts" .Values.ntfy | quote }}
         priority: |
           status == "firing" ? "urgent" : "default"
         tags:
