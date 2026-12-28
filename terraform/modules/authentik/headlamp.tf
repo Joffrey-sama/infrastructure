@@ -7,6 +7,10 @@ resource "authentik_provider_oauth2" "headlamp" {
   invalidation_flow   = data.authentik_flow.default-invalidation-flow.id
   client_id           = "headlamp"
   client_secret       = var.headlamp_client_secret
+  grant_types = [
+    "authorization_code",
+    "refresh_token"
+  ]
   property_mappings = [
     data.authentik_property_mapping_provider_scope.scope_openid.id,
     data.authentik_property_mapping_provider_scope.scope_profile.id,
