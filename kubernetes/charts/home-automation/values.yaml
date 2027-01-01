@@ -150,7 +150,7 @@ zigbee2mqtt:
   hostNetwork: false
   image:
     repository: koenkk/zigbee2mqtt
-    tag: "2.14.4"
+    tag: "2.15.0"
     pullPolicy: IfNotPresent
   podAnnotations:
     sidecar.istio.io/inject: "false"
